@@ -265,8 +265,10 @@ function paintDemo(){
  }else document.querySelectorAll('#workspace .schedule-block').forEach((n,j)=>fade(n,progress*15-j))
 }
 window.addEventListener('message',e=>{if(e.source===parent&&[0,1,2,3,4,5].includes(e.data?.panel)&&Number.isFinite(e.data.t))showDemo(e.data.panel,e.data.t)});
-showDemo(0,.2);
+const initialPanel=Number(location.hash.slice(1))||0;
+showDemo(initialPanel,.35);
 requestAnimationFrame(()=>parent.postMessage('workspace-ready','*'));
+if (![1,2].includes(initialPanel)){
 const sceneMessage = byId('scene-message');
 try {
   const [{ createSimulation }, { paintAxisGizmo }] = await Promise.all([
@@ -406,6 +408,8 @@ paintDemo();parent.postMessage('rig-ready','*');
   console.error(error);
 }
 
+
+}
 </script>
 </head>
 <body>
