@@ -1,6 +1,6 @@
 const fs=require('fs'),{bundle}=require('@remotion/bundler'),{renderStill}=require('@remotion/renderer');
 fs.mkdirSync('output');fs.mkdirSync('public');
-const html=require('child_process').execFileSync('curl',['-fsSL','https://osmos.bot/?v=5690321'],{encoding:'utf8'});
+const html=require('child_process').execFileSync('curl',['-fsSL','https://osmos.bot/?v=56903212-live'],{encoding:'utf8'});
 fs.writeFileSync('public/proof.html', html.replace('<head>','<head><base href="https://osmos.bot/"><style>html{scroll-behavior:auto!important}</style>').replace('</body>',`<script>
 onload=async()=>{
  await document.fonts.ready;
