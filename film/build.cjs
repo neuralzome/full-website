@@ -5,18 +5,19 @@ fs.cpSync('node_modules/three','public/three',{recursive:true});
 fs.copyFileSync('../sequence-demo.js','public/sequence-demo.js');
 let source=fs.readFileSync('../engine.html','utf8').replaceAll('https://cdn.jsdelivr.net/npm/three@0.170.0/','./three/').replace('<head>','<head><script>window.addEventListener("error",e=>console.log("Engine error",e.message,e.lineno));window.onunhandledrejection=e=>console.log("Engine promise",String(e.reason))</script>').replace('console.error(error);','console.log(String(error),error.stack);');
 source=source.replace("showDemo(initialPanel,.35);","showDemo(initialPanel,.35);console.log('Panel initialized',initialPanel);if([1,2].includes(initialPanel))window.parent.paintFrame=showDemo;").replace("paintDemo();parent.postMessage","paintDemo();console.log('Rig initialized');window.parent.paintFrame=showDemo;parent.postMessage").replace("loadProjectSpace(project);","loadProjectSpace([0,3].includes(initialPanel)?project:{name:'Studio',id:'studio'});");
-// Cut away foreground scan geometry in the Sequencer camera only.
+// Draw the scan as a backdrop in the Sequencer camera only.
 source=source.replace("const points=[];",`if(initialPanel===0){
- map.mesh?.traverse(o=>{
- if(!o.isMesh)return;
- for(const m of [].concat(o.material)){
- m.customProgramCacheKey=()=>"cutaway";m.onBeforeCompile=shader=>{
- shader.fragmentShader="uniform float cutDepth; "+shader.fragmentShader.replace("void main() {","void main() { if(1.0/gl_FragCoord.w < cutDepth) discard;");
- shader.uniforms.cutDepth={value:offset.length()+.42};
- };
- m.needsUpdate=true;
- }
- });
+ map.mesh.traverse(o=>{
+ o.renderOrder=-100;
+ if(o.isMesh)for(const m of [].concat(o.material))m.color.multiplyScalar(.54);
+});
+const separator=new THREE.Mesh(new THREE.PlaneGeometry(),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));
+separator.frustumCulled=false;
+separator.renderOrder=-90;
+separator.onBeforeRender=r=>r.clearDepth();
+let world=ctx.root;
+while(world.parent)world=world.parent;
+world.add(separator);
 }
 const points=[];`);
 fs.writeFileSync('public/engine.html',source);
