@@ -139,11 +139,120 @@ header nav a[aria-current]:after{transform:scaleX(1)}
 .caseNav button:last-child{margin-left:5px;background:#182248;color:white;border-color:transparent}
 .caseNav button:hover,.caseNav button:last-child:hover{background:#404c98;color:white}
 .caseNav button:focus-visible{outline:3px solid #828ac9;outline-offset:3px}
+</style><style>
+/* Fit the product and both playback areas to the available viewport. */
+#home .hero>* , .case>div, .more>* , #pilot>*{min-width:0}
+#home .views{min-height:0;height:clamp(300px,min(43vw,100svh - var(--head) - 85px),700px)}
+#home .views img{max-height:none}
+.hero .variants button{min-height:44px}
+dialog{max-height:90dvh;overflow:auto}
+dialog input,dialog textarea,dialog select{min-width:0;max-width:100%;font-size:16px}
+.pair .screen,.pair>div>video{width:100%;max-width:100%;margin-inline:auto;object-fit:contain}
+.pair .screen video{margin:0}
+.case video{flex-shrink:0}
+@media(min-width:721px){
+ #home .hero{grid-template-columns:minmax(0,51fr) minmax(0,49fr)}
+ #home .intro{padding:clamp(18px,3vw,60px)}
+ #home h1{font-size:clamp(27px,min(3.75vw,8svh),64px)}
+ .case video{width:61%;max-width:max(38%,calc((100svh - var(--head) - 260px)*1.7778))}
+}
+@media(max-width:1000px){
+ .actions{gap:9px}.actions .jump{padding-inline:0;gap:6px}.actions .jump img{width:105px}
+ .actions .cta{padding-inline:14px}
+ .intro p{font-size:17px;margin-block:14px}
+ .hero .variants{gap:4px;padding:8px 4px}
+ .variants button{padding:8px;font-size:12px}
+ .case h3{font-size:19px}
+}
+@media(max-width:720px){
+ #home .hero{grid-template-columns:minmax(0,1fr)}
+ #home .intro{padding:clamp(16px,5vw,28px) var(--pad) 6px}
+ #home h1{font-size:clamp(23px,6.4vw,39px);text-wrap:balance}
+ .intro p{font-size:clamp(15px,3.9vw,18px);line-height:1.35;margin:11px 0}
+ .actions .cta,.actions .jump{min-height:44px;font-size:12px}
+ #home .views{height:clamp(215px,min(81vw,100svh - 420px),485px)}
+ .hero .variants{padding:4px}
+ #applications .case{padding:12px 16px;gap:8px}
+ #applications .case video{width:100%;max-height:clamp(140px,100svh - 475px,54vw)}
+ .case>div{width:100%}.case p{max-width:none;font-size:15px}
+ .case h3{margin:5px 0}.caseNav{margin-top:8px}
+ #applications .reel button{flex-basis:clamp(116px,32vw,175px);margin-right:10px;font-size:10px}
+ #applications .scrolling .reel{padding:6px 0 8px}
+ .reel video{margin-bottom:5px}
+ footer{gap:15px;padding:18px}footer>span,footer nav{gap:12px;font-size:14px}
+ #pilot .orbit{min-height:clamp(270px,84vw,430px)}
+ #pilot>div:first-child{padding-block:26px 12px}
+ dialog{padding:18px}
+}
+@media(max-width:650px) and (orientation:portrait){
+ .pair>div{padding:9px 14px}
+ .pair .screen,.pair>div>video{width:100%;height:auto;max-height:clamp(136px,50svh - 206px,55vw);margin-bottom:8px}
+ .pair p{font-size:14px;line-height:1.3;margin:5px 0 0}
+ .pair h3{font-size:16px}
+}
+@media(max-height:620px) and (orientation:landscape){
+ :root{--head:48px;--bar:40px}
+ header{display:flex;gap:8px;padding-inline:12px}
+ header nav{display:flex;gap:10px;font-size:10px}
+ header .wordmark{width:82px}header .cta{min-height:34px;padding:6px 10px;font-size:11px}
+ #home .hero{grid-template-columns:51% 49%}
+ #home .intro{padding:14px}#home h1{font-size:clamp(19px,3.5vw,32px)}
+ .intro p{font-size:14px;margin:8px 0}
+ #home .views{height:clamp(190px,100svh - 108px,410px)}
+ .hero .variants{padding:3px;gap:2px}
+ .variants button{font-size:10px;padding:6px}
+ .compare a{font-size:18px}.compare img{width:93px}
+ .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pair>div{padding:8px 12px}.pair p{font-size:13px;line-height:1.25}
+ .pair .screen,.pair>div>video{height:auto;max-height:max(124px,100svh - 230px);margin-bottom:6px}
+ .casehead{padding:9px 14px}.casehead h2{font-size:19px}
+ #applications .case{flex-direction:row;align-items:center;padding:8px 12px;gap:15px}
+ #applications .case video{width:53%;max-width:none;max-height:max(135px,100svh - 205px)}
+ #applications .case h3{font-size:16px;margin:4px 0}
+ #applications .case p{font-size:13px;line-height:1.2}
+ #applications .reel button{flex-basis:105px;font-size:9px}
+ #applications .reel{padding:4px 0}
+ .caseNav{margin-top:5px}
+}
+@media(max-width:360px) and (max-height:630px){
+ :root{--head:78px;--pad:14px}
+ header{grid-template-rows:44px 34px}
+ #home .intro{padding:8px 14px 0}
+ #home .views{height:clamp(174px,100svh - 385px,225px)}
+ .intro p{margin:6px 0;font-size:14px}
+ .actions .jump img{width:96px}
+ .hero .variants{padding:0}
+}
+@media(min-width:721px) and (max-width:950px) and (orientation:portrait){
+ #home .hero{grid-template-columns:1fr}
+ #home .intro{padding:4vw 6vw 0}
+ #home h1{font-size:4.9vw;max-width:20ch}
+ .intro p{font-size:18px}
+ #home .views{height:clamp(315px,min(62vw,100svh - 465px),590px)}
+}
+@media(min-width:651px) and (max-width:720px) and (min-height:541px){
+ .story .pair .screen,.story .pair>div>video{height:auto;max-height:29vw}
+}
+@media(max-height:620px) and (orientation:landscape){
+ .pair h3:before,.pair>div+div h3:before{content:none}
+ .pair h3{font-size:16px}
+}
+@media(max-width:720px) and (min-height:621px) and (orientation:landscape){
+ #applications .case video{max-height:160px}
+}
+@media(min-width:480px) and (max-width:720px) and (orientation:portrait){
+ #home .views{height:clamp(210px,min(78vw,100svh - 478px),485px)}
+ #home h1{font-size:clamp(27px,5.6vw,37px)}
+}
+@media(max-height:620px) and (orientation:landscape){
+ #home .hero{grid-template-columns:minmax(0,51fr) minmax(0,49fr)}
+ #applications .scrolling .case video{max-height:max(125px,100svh - 230px)}
+}
 </style></head><body>
 <header><a href="#" aria-label="Osmos home"><img class="wordmark" src="osmos.svg" alt="Osmos"></a><nav><a href="#home" aria-current="location">Home</a><a href="#ossie">Features</a><a href="#applications">Use Cases</a></nav><button class="cta" aria-haspopup="dialog">Subscribe</button></header>
 <main><div class="reveal" id="home"><section class="hero"><div class="intro"><h1>US-built, general-purpose robot anybody can deploy.</h1><p>Show Ossie a task, then deploy it at your site in minutes with Osmos Engine.</p><p class="price"><strong>$2,000</strong> / month</p><div class="actions"><button class="cta" aria-haspopup="dialog">Subscribe</button><a class="jump" href="#ossie" aria-label="Explore Osmos Engine"><img src="osmos-engine.svg" alt="Osmos Engine">
 <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></span></a></div></div><div class="product"><div class="views"><img src="ossie-detail.jpg" width="1920" height="1080" class="active" fetchpriority="high" alt="Ossie 1, from a close-up of the cameras to a full view beside Osmos Engine"><img src="ossie-blue.jpg" width="1920" height="1080" aria-hidden="true" fetchpriority="low" alt="Blue Ossie in three-quarter view"><img src="ossie-detail.jpg" width="1920" height="1080" aria-hidden="true" fetchpriority="low" alt="Front detail of white Ossie’s cameras, shoulders and chest"><canvas class="studio" aria-hidden="true"></canvas></div><div class="variants" role="group" aria-label="Ossie product views"><button aria-pressed="true"><i></i>White</button><button aria-pressed="false"><i></i>Blue</button><button aria-pressed="false">Detail</button></div></div></section></div>
-<section class="story" id="ossie"><span id="engine" style="position:absolute;top:0"></span><div class="compare"><a href="#ossie" aria-label="Ossie 1"><span>Ossie 1</span></a><a href="#engine" aria-label="Osmos Engine"><img src="osmos-engine.svg" alt="Osmos Engine"></a></div><div class="tour"><div class="deck"><div class="chapter"><div class="pair"><div><video muted playsinline controls preload="metadata" aria-label="One operator lifts and releases Ossie’s arm, then another guides it through a wave" src="guided.mp4"></video><h3>Hand-guided posing</h3><p>Gravity compensation supports the weight of Ossie’s arm. Guide it with a light touch, then let go to hold the pose.</p></div><div><div class="screen loaded"><video muted playsinline preload="metadata" class="film" controls aria-label="Osmos Engine 3D editor" src="craft-floor.mp4"></video></div><h3>3D editor</h3><p>Check the pose in simulation and compare it with the starting position.</p></div></div></div><div class="chapter"><div class="pair"><div><video muted playsinline controls preload="metadata" aria-label="Moving between stations" src="printer.mp4"></video><h3>Moving between stations</h3><p>Ossie rolls between workstations on a mobile base.</p></div><div><div class="screen loaded"><video muted playsinline preload="metadata" class="film" controls aria-label="Osmos Engine Map editor" src="zone-placement.mp4"></video></div><h3>Map editor</h3><p>Move the cuboid with the X, Y and Z handles, then save it as a pickup zone on the map.</p></div></div></div><div class="chapter"><div class="pair"><div><video muted playsinline controls preload="metadata" aria-label="Tool changing" src="tools.mp4"></video><h3>Tool changing</h3><p>Ossie takes a cleaning pad from its onboard holder and returns it after use.</p></div><div><div class="screen loaded"><video muted playsinline preload="metadata" class="film" controls aria-label="Osmos Engine Sequencer" src="pickup-floor.mp4"></video></div><h3>Sequencer</h3><p>Scroll through the keyframes as Ossie reaches for the block, grips it and draws it closer.</p></div></div></div><div class="chapter"><div class="pair"><div><video muted playsinline controls preload="metadata" aria-label="Ossie opening a CNC door" src="42.mp4#t=0.1"></video><h3>Opening a CNC door</h3><p>Ossie grips the handle and slides the door open to reach the fixture.</p></div><div><div class="screen loaded"><video muted playsinline preload="metadata" class="film" controls aria-label="Osmos Engine simulation of a 12-step CNC part transfer" src="cnc-transfer.mp4"></video></div><h3>Workflow</h3><p>Follow a simulated transfer from the CNC machine to a tray. Vision checks confirm the door is clear, the gripper holds the part and the part reaches the tray.</p><button class="replay">Replay workflow ↻</button></div></div></div><div class="chapter"><div class="pair"><div><video muted playsinline controls preload="metadata" aria-label="Recurring tasks" src="33.mp4"></video><h3>Recurring tasks</h3><p>Plan a shift around cup collection, cleaning and machine tending.</p></div><div><div class="screen loaded"><video muted playsinline preload="metadata" class="film" controls aria-label="Osmos Engine Scheduler" src="engine-2.mp4"></video></div><h3>Scheduler</h3><p>Set repeat days and time windows for each job. This calendar is a simulation.</p><button class="replay">Replay scheduler ↻</button></div></div></div></div></div><div class="more"><details><summary>VR teleoperation</summary><p>Use a VR headset to guide Ossie’s arms remotely.</p></details><details><summary>Reach, weight and battery life</summary><p>The lift adjusts the working height. During a pilot we check floor load limits and plan charging around the tools and shift length.</p></details></div></section><section id="applications"><div class="casehead"><h2>Ossie at work</h2><a href="#pilot">Skip to pricing ↓</a></div><div class="tour"><div class="deck"><div class="chapter"><article class="case"><video muted playsinline controls preload="metadata" aria-label="Ossie removes a printed part" src="printer.mp4#t=0.1"></video><div><small>01 / 09</small><h3>3D printer unloading</h3><p>Ossie reaches into the printer and removes a finished part.</p></div></article></div>
+<section class="story" id="ossie"><span id="engine" style="position:absolute;top:0"></span><div class="compare"><a href="#ossie" aria-label="Ossie 1"><span>Ossie 1</span></a><a href="#engine" aria-label="Osmos Engine"><img src="osmos-engine.svg" alt="Osmos Engine"></a></div><div class="tour"><div class="deck"><div class="chapter"><div class="pair"><div><video muted playsinline controls preload="metadata" aria-label="One operator lifts and releases Ossie’s arm, then another guides it through a wave" src="guided.mp4"></video><h3>Hand-guided posing</h3><p>Gravity compensation supports the weight of Ossie’s arm. Guide it with a light touch, then let go to hold the pose.</p></div><div><div class="screen loaded"><video muted playsinline preload="metadata" class="film" controls aria-label="Osmos Engine 3D editor" src="craft-floor.mp4"></video></div><h3>3D editor</h3><p>Check the pose in simulation and compare it with the starting position.</p></div></div></div><div class="chapter"><div class="pair"><div><video muted playsinline controls preload="metadata" aria-label="Moving between stations" src="printer.mp4"></video><h3>Moving between stations</h3><p>Ossie rolls between workstations on a mobile base.</p></div><div><div class="screen loaded"><video muted playsinline preload="metadata" class="film" controls aria-label="Osmos Engine Map editor" src="zone-placement.mp4"></video></div><h3>Map editor</h3><p>Move the cuboid with the X, Y and Z handles, then save it as a pickup zone on the map.</p></div></div></div><div class="chapter"><div class="pair"><div><video muted playsinline controls preload="metadata" aria-label="Tool changing" src="tools.mp4"></video><h3>Tool changing</h3><p>Ossie takes a cleaning pad from its onboard holder and returns it after use.</p></div><div><div class="screen loaded"><video muted playsinline preload="metadata" class="film" controls aria-label="Osmos Engine Sequencer" src="pickup-floor.mp4"></video></div><h3>Sequencer</h3><p>Scroll through the keyframes as Ossie reaches for the block, grips it and draws it closer.</p></div></div></div><div class="chapter"><div class="pair"><div><video muted playsinline controls preload="metadata" aria-label="Ossie opening a CNC door" src="42.mp4#t=0.1"></video><h3>Opening a CNC door</h3><p>Ossie grips the handle and slides the door open to reach the fixture.</p></div><div><div class="screen loaded"><video muted playsinline preload="metadata" class="film" controls aria-label="Osmos Engine simulation of a 12-step CNC part transfer" src="workflow-editor.mp4"></video></div><h3>Workflow</h3><p>Follow a simulated transfer from the CNC machine to a tray. Vision checks confirm the door is clear, the gripper holds the part and the part reaches the tray.</p><button class="replay">Replay workflow ↻</button></div></div></div><div class="chapter"><div class="pair"><div><video muted playsinline controls preload="metadata" aria-label="Recurring tasks" src="33.mp4"></video><h3>Recurring tasks</h3><p>Plan a shift around cup collection, cleaning and machine tending.</p></div><div><div class="screen loaded"><video muted playsinline preload="metadata" class="film" controls aria-label="Osmos Engine Scheduler" src="engine-2.mp4"></video></div><h3>Scheduler</h3><p>Set repeat days and time windows for each job. This calendar is a simulation.</p><button class="replay">Replay scheduler ↻</button></div></div></div></div></div><div class="more"><details><summary>VR teleoperation</summary><p>Use a VR headset to guide Ossie’s arms remotely.</p></details><details><summary>Reach, weight and battery life</summary><p>The lift adjusts the working height. During a pilot we check floor load limits and plan charging around the tools and shift length.</p></details></div></section><section id="applications"><div class="casehead"><h2>Ossie at work</h2><a href="#pilot">Skip to pricing ↓</a></div><div class="tour"><div class="deck"><div class="chapter"><article class="case"><video muted playsinline controls preload="metadata" aria-label="Ossie removes a printed part" src="printer.mp4#t=0.1"></video><div><small>01 / 09</small><h3>3D printer unloading</h3><p>Ossie reaches into the printer and removes a finished part.</p></div></article></div>
 <div class="chapter"><article class="case"><video muted playsinline controls preload="metadata" aria-label="CNC part handling" src="55.mp4#t=0.1"></video><div><small>02 / 09</small><h3>CNC part handling</h3><p>The gripper picks up a machined part and moves it clear of the work area.</p></div></article></div>
 <div class="chapter"><article class="case"><video muted playsinline controls preload="metadata" aria-label="Opening a door" src="door-pair.mp4"></video><div><small>03 / 09</small><h3>Opening a door</h3><p>Ossie reaches for the handle and rolls through the doorway.</p></div></article></div>
 <div class="chapter"><article class="case"><video muted playsinline controls preload="metadata" aria-label="Restroom cleaning" src="restroom.mp4"></video><div><small>04 / 09</small><h3>Restroom cleaning</h3><p>Ossie opens the stall door, reaches for a tool and scrubs the bowl.</p></div></article></div>
@@ -184,7 +293,7 @@ let bar=0,queued=false,pinned=false,total=0;
 function layout(){
  bar=heading.offsetHeight+document.querySelector('header').offsetHeight;
  const height=Math.max(...chapters.map(r=>r.box.firstElementChild.offsetHeight));
- const enabled=!reduce.matches&&(uses||height+bar<=innerHeight+1);
+ const enabled=!reduce.matches&&(uses?innerHeight>=(innerWidth>innerHeight?365:630):height+bar<=innerHeight+1);
  pinned=enabled;
  tour.classList.toggle('scrolling',enabled);
  total=0;
