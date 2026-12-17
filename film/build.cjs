@@ -6,7 +6,7 @@ onload=async()=>{
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
 try{
  const reel=document.querySelector('.reel'),tour=document.querySelector('#applications .tour');
- tour.jump(2);await wait(800);
+ const a=document.querySelector('header nav a:last-child');a.href=location.href.split('#')[0]+a.hash;a.click();await wait(700);tour.jump(2);await wait(800);console.log('QA top',tour.selected,reel.getBoundingClientRect().top);
  const box=reel.getBoundingClientRect();
  for(const f of [1,.5,0]){
  reel.dispatchEvent(new PointerEvent('pointermove',{clientX:box.left+f*(box.width-1),pointerType:'mouse'}));
