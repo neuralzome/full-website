@@ -1,6 +1,6 @@
 const fs=require('fs'),{bundle}=require('@remotion/bundler'),{renderStill}=require('@remotion/renderer');
 fs.mkdirSync('output');fs.mkdirSync('public');
-const html=require('child_process').execFileSync('curl',['-fsSL','https://osmos.bot/?v=1976dc12-proof'],{encoding:'utf8'});
+let html;for(let i=0;i<15;i++){html=require('child_process').execFileSync('curl',['-fsSL','https://osmos.bot/?v=9cd29d2d-proof'+i],{encoding:'utf8'});if(html.includes('sections.at(-1)'))break;require('child_process').execFileSync('sleep',['4'])}
 fs.writeFileSync('public/proof.html', html.replace('<head>','<head><base href="https://osmos.bot/"><style>html{scroll-behavior:auto!important}</style>').replace('</body>',`<script>
 onload=async()=>{
  await document.fonts.ready;
@@ -20,7 +20,7 @@ await wait(600);
 console.log('QA rail',start,rail.scrollLeft,rail.children.length);
 rail.querySelector('button').click();await wait(800);
 console.log('QA selected',document.querySelector('#applications .chapter:not([hidden]) h3').textContent,document.querySelectorAll('#applications .chapter:not([hidden])').length);
-parent.finished=true
+links[0].click();await wait(700);parent.finished=true
 }
 </script></body>`));
 fs.writeFileSync('proof.jsx',`import React from 'react';import {registerRoot,Composition,staticFile,delayRender,continueRender} from 'remotion';
