@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en">
+<head><script>
+for(const name of ['localStorage','sessionStorage']){
+ const mem=new Map;
+ Object.defineProperty(window,name,{value:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k),clear:()=>mem.clear(),key:i=>[...mem.keys()][i],get length(){return mem.size}}})
+}
+</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OE UX, an interactive Osmos Engine workflow and simulation prototype.">
+  <meta name="theme-color" content="#111220">
+  <title>OE UX · Osmos Engine</title>
+  <script>
+    try { let t=localStorage.getItem('oe-ux.theme-choice')||localStorage.getItem('oe-ux.theme')||'dark';if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';t=t==='light'||t==='day'?'day':t==='punky'?'punky':'night';document.documentElement.dataset.theme=t;document.documentElement.classList.toggle('dark',t!=='day');document.documentElement.dataset.effects=localStorage.getItem('oe-ux.effects')==='false'?'off':'on'; } catch { document.documentElement.dataset.theme='night'; document.documentElement.classList.add('dark'); }
+  </script>
+  <style>
+    #osmos-loading{position:fixed;inset:0;z-index:9800;display:grid;place-content:center;justify-items:center;gap:14px;background:radial-gradient(ellipse at 50% 45%,var(--oe-scene-center,#1b2037),var(--oe-workspace,#0b0e17) 70%);color:var(--oe-text,#e7ecfa)}
+    #osmos-loading.out{opacity:0;pointer-events:none}
+  </style>
+  <link rel="stylesheet" href="https://neuralzome.github.io/oe-ux/boot.css?v=share-loading-2">
+  <style>#osmos-loading{display:none!important}</style>
+  <link rel="preload" href="https://neuralzome.github.io/oe-ux/brand/osmos-engine.svg" as="image" type="image/svg+xml">
+  <link rel="icon" href="https://neuralzome.github.io/oe-ux/brand/osmos-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://neuralzome.github.io/oe-ux/styles.css?v=mcp">
+  <link rel="stylesheet" href="https://neuralzome.github.io/oe-ux/measurement.css?v=measure-1">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <link rel="stylesheet" href="https://neuralzome.github.io/oe-ux/workspace.css?v=ossie-controls-1">
+  <link rel="stylesheet" href="https://neuralzome.github.io/oe-ux/brand/tokens.css?v=ui-sync-1">
+  <link rel="stylesheet" href="https://neuralzome.github.io/oe-ux/brand/cyber.css?v=appearance-1">
+  <link rel="stylesheet" href="https://neuralzome.github.io/oe-ux/brand/punky.css?v=ui-sync-1">
+  <link rel="stylesheet" href="https://neuralzome.github.io/oe-ux/ui-sync.css?v=projects-1">
+  <link rel="stylesheet" href="https://neuralzome.github.io/oe-ux/appearance.css?v=appearance-1">
+  <link rel="stylesheet" href="https://neuralzome.github.io/oe-ux/projects.css?v=project-loading-1">
+  <link rel="stylesheet" href="https://neuralzome.github.io/oe-ux/camera-ui.css?v=direct-camera-1">
+  <link rel="stylesheet" href="https://neuralzome.github.io/oe-ux/action-share.css?v=action-share-1">
+  <link rel="stylesheet" href="https://neuralzome.github.io/oe-ux/window-chrome.css?v=window-footer-10">
+  <script type="module">
+import {mountUploadProgress} from 'https://neuralzome.github.io/oe-ux/upload-progress-ui.js?v=ossie-controls-2';
+import {projectStorage} from 'https://neuralzome.github.io/oe-ux/project-storage.js?v=ossie-controls-2';
+import {sharedStorage} from 'https://neuralzome.github.io/oe-ux/server-storage.js?v=ossie-controls-2';
+import {mountServerStorage} from 'https://neuralzome.github.io/oe-ux/server-storage-ui.js?v=ossie-controls-2';
+import {prepareSceneCamera,mountSceneCamera} from 'https://neuralzome.github.io/oe-ux/scene-camera.js?v=ossie-controls-2';
+import {mountProjects} from 'https://neuralzome.github.io/oe-ux/projects.js?v=ossie-controls-2';
+import {activeProject} from 'https://neuralzome.github.io/oe-ux/project-store.js?v=ossie-controls-2';
+import {mountTheme} from 'https://neuralzome.github.io/oe-ux/ui-theme.js?v=key-feedback-2';
+import {preparePerformance,mountSceneEnhancements} from 'https://neuralzome.github.io/oe-ux/scene-enhancements.js?v=camera-keys-3';
+import { mountMeasurement } from 'https://neuralzome.github.io/oe-ux/measurement.js?v=camera-keys-3';
+import {mountScheduler} from 'https://neuralzome.github.io/oe-ux/scheduler.js?v=ossie-controls-2';
+import {installSelectUI} from 'https://neuralzome.github.io/oe-ux/select-ui.js?v=action-share-2';
+import {pointStyle,setPointStyle} from 'https://neuralzome.github.io/oe-ux/point-cloud.js?v=scene-create';
+import { saveIcon } from 'https://neuralzome.github.io/oe-ux/icons.js?v=scene-create';
+import { mountSensorPreview } from 'https://neuralzome.github.io/oe-ux/sensor-preview.js?v=projects-1';
+import { mountSequencer } from './sequence-demo.js';
+import { dragHandle } from 'https://neuralzome.github.io/oe-ux/panel-gestures.js?v=camera-tools';
+import { createBehaviorEditors } from 'https://neuralzome.github.io/oe-ux/workflow.js?v=ossie-controls-2';
+import { mountWorkspace } from 'https://neuralzome.github.io/oe-ux/workspace.js?v=ossie-controls-2';
+import { mountMedia } from 'https://neuralzome.github.io/oe-ux/media.js?v=camera-parts-5';
+import { mountLidar } from 'https://neuralzome.github.io/oe-ux/lidar.js?v=scene-create';
+
+window.oeLoading?.stage('Preparing workspace',25);
+installSelectUI();
+mountUploadProgress();
+const byId = id => document.getElementById(id);
+const workspace = byId('workspace');
+import * as THREE from 'three';
+import {newTree,definitions} from 'https://neuralzome.github.io/oe-ux/behavior-model.js?v=calendar-map';
+import {monday} from 'https://neuralzome.github.io/oe-ux/schedule-model.js?v=calendar';
+const demoTree=newTree();demoTree.name='Table cleaning';
+for(const [id,type,x,y,params] of [['step','sequence',320,180,{}],['wipe','skill',640,20,{skill:'example-wipe'}],['pause','delay',640,180,{seconds:2}],['inspect','skill',640,340,{skill:'example-inspect'}]]){
+ demoTree.nodes.push({id,type,x,y,params:{...definitions[type].defaults,...params}});
+ demoTree.edges.push({parent:id==='step'?'root':'step',child:id});
+}
+const jobs=['Machine tending','Cup collection','Table cleaning'].map((name,i)=>({name,id:'task'+i,tree:{...demoTree,name}}));
+projectStorage.setItem('oe-ux.behavior-tree.v1',JSON.stringify(demoTree));
+projectStorage.setItem('oe-ux.workflow-library.v2',JSON.stringify(jobs));
+projectStorage.setItem('oe-ux.schedules.v1',JSON.stringify(jobs.map(({id},i)=>{
+ const day=monday(new Date());day.setHours([9,12,14][i]);return {id:'s'+i,workflowId:id,start:day.toISOString(),duration:[105,45,75][i],robot:'OC1',repeat:'weekly',days:[1,2,3,4,5],every:1}
+})));
+const behaviors = createBehaviorEditors();
+const performancePanel=preparePerformance();
+prepareSceneCamera();
+
+const viewerTools=document.createElement('div');viewerTools.className='viewer-tools-row';byId('viewport').prepend(viewerTools);viewerTools.append(document.querySelector('.layer-gizmo'),document.querySelector('.navigation-gizmo'),byId('camera-visibility'));
+const transformRoot=document.createElement('details');transformRoot.id='transform-root';transformRoot.open=true;const transformTitle=document.createElement('summary');transformTitle.textContent='Transform';const robotTransform=document.createElement('details');robotTransform.id='robot-transform';robotTransform.open=true;const robotTitle=document.createElement('summary');robotTitle.textContent='OC1 · Ossie';robotTransform.append(robotTitle,byId('animate-controls'),byId('window-input').querySelector('.sequence-poses'));transformRoot.append(transformTitle,robotTransform);byId('input-controls').prepend(transformRoot);
+const pointSettings=pointStyle();byId('point-color').value=pointSettings.color;byId('point-pixels').value=pointSettings.pixels;function updatePoints(){setPointStyle({color:byId('point-color').value,pixels:Number(byId('point-pixels').value)});byId('point-pixels-value').textContent=byId('point-pixels').value+' px';}byId('point-color').onchange=updatePoints;byId('point-pixels').oninput=updatePoints;
+const layersToggle = byId('layers-toggle');
+const layersPanel = byId('scene-inspector');
+const navigationPanel = document.querySelector('.navigation-gizmo');
+function toggleLayers(open) {
+  if (open) navigationPanel.open = false;
+  layersPanel.hidden = !open;
+  layersToggle.setAttribute('aria-expanded', String(open));
+}
+layersToggle.addEventListener('click', () => toggleLayers(layersPanel.hidden));
+navigationPanel.addEventListener('toggle', () => {
+  if (navigationPanel.open) toggleLayers(false);
+});
+byId('viewport').addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !layersPanel.hidden) {
+    toggleLayers(false);
+    layersToggle.focus();
+  }
+});
+
+const scheduler = mountScheduler(byId('window-scheduler'));
+const media = mountMedia();
+const lidar = mountLidar(byId('window-lidar'));
+const sequencePane = byId('window-sequencer');
+const sequence = mountSequencer(sequencePane);
+mountServerStorage(()=>sequence.suspendForProject());
+mountProjects(()=>sequence.suspendForProject());
+function placeScene() {
+  const viewport = byId('viewport');
+  const scene = byId('scene');
+  const sequenceVisible = Boolean(sequencePane.closest('#workspace'));
+  workspace.classList.toggle('sequence-active', sequenceVisible);
+  // The renderer belongs exclusively to the 3D Viewer, even when that pane is closed.
+  if (scene.parentElement !== viewport) viewport.prepend(scene);
+}
+const windows = mountWorkspace(workspace, byId('window-library'), byId('window-tools'), () => {
+  scheduler.refresh();
+  placeScene();
+  behaviors.mount(workspace);
+  sequence.workspaceChanged();
+  media.workspaceChanged();
+  lidar.redraw();
+});
+
+document.addEventListener('oe-request-window',e=>windows.open(e.detail));
+const executionTarget=byId('execution-target');
+executionTarget.addEventListener('click',()=>{
+  const blocked=executionTarget.getAttribute('aria-checked')!=='true';executionTarget.setAttribute('aria-checked',String(blocked));byId('execution-status').hidden=!blocked;
+  sequence.setExecutionTarget(blocked?'robot':'preview');
+  document.documentElement.dataset.execution=blocked?'robot':'preview';
+});
+for(const id of ['sequence-save','sequence-save-as'])saveIcon(byId(id));
+behaviors.connect({context:()=>sequence.getWorkflowContext(),preview:action=>sequence.previewWorkflow(action),stop:()=>sequence.stopWorkflow(),openMapEditor:()=>{if(!windows.isOpen('viewer'))windows.open('viewer');if(!windows.isOpen('map'))windows.open('map');},edit:action=>{sequence.editWorkflow(action);windows.open('sequencer');}});
+mountTheme();
+window.addEventListener('oe-theme',()=>lidar.redraw());
+
+const topMenus = [...document.querySelectorAll('.app-menus details')];
+const layoutFile = byId('layout-file');
+const notice = byId('app-notice');
+let noticeTimer;
+
+function closeTopMenus() {
+  for (const menu of topMenus) menu.open = false;
+}
+for (const menu of topMenus) menu.querySelector('summary').addEventListener('click', () => {
+  for (const other of topMenus) if (other !== menu) other.open = false;
+  const undo = menu.querySelector('[data-command="undo"]');
+  if (undo) {
+    undo.disabled = !windows.canUndo();
+    menu.querySelector('[data-command="redo"]').disabled = !windows.canRedo();
+  }
+});
+document.addEventListener('click', event => {
+  if (!event.target.closest('.app-menus')) closeTopMenus();
+});
+document.querySelector('.app-menus').addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  const menu = event.target.closest('details');
+  closeTopMenus();
+  menu?.querySelector('summary').focus();
+});
+
+const settingsSelectors=['.scene-layers input','.navigation-settings input','.navigation-settings select','#window-lidar input','#window-lidar select','.camera-settings input','.camera-settings select','#input-mode','#pose-target','#pose-space','#sequence-splines','#sequence-spline-opacity'];
+function fields(){return settingsSelectors.flatMap(selector=>[...document.querySelectorAll(selector)]);}
+function fieldKey(x){const owner=x.closest('[id^=window-]')?.id||'global';return x.id||owner+':'+(x.dataset.setting||x.value);}
+function captureSettings(){return {fields:Object.fromEntries(fields().map(x=>[fieldKey(x),x.type==='checkbox'?x.checked:x.value])),mediaStyle:byId('media').getAttribute('style'),viewportStyle:byId('viewport').getAttribute('style'),pip:byId('panel-layout').getAttribute('aria-pressed')==='true'};}
+function restoreSettings(saved){if(!saved||typeof saved.fields!=='object')return;fields().forEach((field,index)=>{const value=saved.fields[fieldKey(field)];if(value===undefined)return;if(field.type==='checkbox')field.checked=Boolean(value);else field.value=String(value);field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));});for(const [id,key]of [['media','mediaStyle'],['viewport','viewportStyle']]){if(typeof saved[key]==='string')byId(id).setAttribute('style',saved[key]);}if(typeof saved.pip==='boolean'&&saved.pip!==byId('viewport').classList.contains('media-pip'))byId('panel-layout').click();}
+let settingsTimer;
+function cacheSettings(){clearTimeout(settingsTimer);settingsTimer=setTimeout(()=>{try{projectStorage.setItem('oe-ux.panel-settings.v2',JSON.stringify(captureSettings()));}catch{}},250);}
+document.addEventListener('change',cacheSettings);document.addEventListener('pointerup',cacheSettings);
+function readPresets(){try{return JSON.parse(sharedStorage.getItem('oe-ux.presets'))||{};}catch{return {};}}
+const builtInLayouts={
+  'Keyframing':{axis:'rows',ratio:74,children:[{axis:'columns',ratio:74,children:[{type:'viewer'},{type:'input'}]},{type:'sequencer'}]},
+  'Teleoperation':{axis:'columns',ratio:73,children:[{type:'viewer'},{type:'input'}]},
+  'Behavior editing':{axis:'columns',ratio:70,children:[{type:'workflow'},{axis:'rows',ratio:65,children:[{type:'viewer'},{type:'input'}]}]},
+  'Sensors':{axis:'columns',ratio:60,children:[{type:'viewer'},{axis:'rows',ratio:50,children:[{type:'camera'},{type:'lidar'}]}]},
+  'Scheduling':{axis:'columns',ratio:74,children:[{type:'scheduler'},{type:'workflow'}]},
+  'Map editing':{axis:'columns',ratio:74,children:[{type:'viewer'},{type:'map'}]},
+  'Scene':{type:'viewer'}
+};
+let selectedPreset='';try{selectedPreset=projectStorage.getItem('oe-ux.selected-layout')||'';}catch{}
+function openPreset(name){const preset=readPresets()[name]||(builtInLayouts[name]?{version:1,layout:builtInLayouts[name]}:null);if(preset){windows.load(preset);restoreSettings(preset.settings);selectedPreset=name;try{projectStorage.setItem('oe-ux.selected-layout',name);}catch{}syncPresets(name);closeTopMenus();}}
+function syncPresets(selected=selectedPreset){selectedPreset=selected;const list=byId('layout-preset-list');list.replaceChildren();const choice=byId('top-layout');choice.replaceChildren(new Option('Layout…',''));for(const [group,names]of [['Default layouts',Object.keys(builtInLayouts)],['My layouts',Object.keys(readPresets())]]){const options=document.createElement('optgroup');options.label=group;for(const name of names){options.append(new Option(name,name));const button=document.createElement('button');button.type='button';button.className='button';button.textContent='▦ '+name;button.setAttribute('aria-label','Open layout '+name);button.setAttribute('aria-pressed',String(name===selected));button.onclick=()=>openPreset(name);list.append(button);}choice.append(options);}choice.value=selected;}
+byId('top-layout').onchange=event=>{if(event.target.value)openPreset(event.target.value);};
+byId('top-layout-save-button').onclick=()=>{const field=byId('top-layout-name'),name=field.value.trim();if(!name)return;const presets=readPresets();presets[name]={...JSON.parse(windows.save()),settings:captureSettings()};try{sharedStorage.setItem('oe-ux.presets',JSON.stringify(presets));projectStorage.setItem('oe-ux.selected-layout',name);}catch{}syncPresets(name);field.value='';byId('top-layout-save').open=false;};
+syncPresets();
+document.addEventListener('keydown',event=>{if(event.defaultPrevented||event.target.closest('.behavior-editor')||event.target.matches('input,select,textarea,[contenteditable="true"]'))return;if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='z'){event.preventDefault();(event.shiftKey?windows.redo:windows.undo)();}});
+const commands = {
+  preset() {
+    const field=byId('preset-name'); const name=field.value.trim(); if(!name)return;
+    const presets=readPresets();presets[name]={...JSON.parse(windows.save()),settings:captureSettings()};
+    try{sharedStorage.setItem('oe-ux.presets',JSON.stringify(presets));}catch{}
+    syncPresets(name);field.value='';
+  },
+  deletePreset(){const presets=readPresets();delete presets[selectedPreset];try{sharedStorage.setItem('oe-ux.presets',JSON.stringify(presets));}catch{}syncPresets();},
+  new: windows.reset,
+  undo: windows.undo,
+  redo: windows.redo,
+  theme: () => byId('theme-toggle').click(),
+  navigation: () => {
+    if (!windows.isOpen('viewer')) windows.open('viewer');
+    navigationPanel.open = true;
+    navigationPanel.querySelector('summary').focus();
+  },
+  open: () => layoutFile.click(),
+  save() {
+    const url = URL.createObjectURL(new Blob([windows.save()], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'osmos-workspace.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  },
+};
+for (const button of document.querySelectorAll('.app-menu button[data-command], .app-menu button[data-open-window]')) button.addEventListener('click', () => {
+  closeTopMenus();
+  if (button.dataset.openWindow) windows.open(button.dataset.openWindow);
+  else commands[button.dataset.command]();
+});
+layoutFile.addEventListener('change', async () => {
+  const file = layoutFile.files[0];
+  layoutFile.value = '';
+  if (!file) return;
+  try {
+    if (file.size > 100000) throw Error('Layout too large');
+    windows.load(JSON.parse(await file.text()));
+    notice.hidden = true;
+  } catch {
+    notice.textContent = 'Could not open this workspace layout.';
+    notice.hidden = false;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => { notice.hidden = true; }, 4000);
+  }
+});
+
+let demoIndex=-1,progress=.2,drawRig;
+function showDemo(i,p){
+ progress=p;
+ if(i!==demoIndex){
+   demoIndex=i;
+   windows.load({version:1,layout:i===3?builtInLayouts['Map editing']:i===4?builtInLayouts.Teleoperation:i===5?builtInLayouts.Scene:i===0?builtInLayouts.Keyframing:{type:i===1?'workflow':'scheduler'}});
+   if(i===1)requestAnimationFrame(()=>{document.querySelector('[title="Fit all nodes"]')?.click();paintDemo()});
+   if(i===2)requestAnimationFrame(()=>{document.querySelector('.schedule-block')?.click();paintDemo()});
+ }
+ paintDemo()
+}
+function paintDemo(){
+ if([0,3,4,5].includes(demoIndex)){drawRig?.(progress);return}
+ const fade=(el,v)=>el.style.opacity=Math.min(1,Math.max(0,v));
+ if(demoIndex===1){
+ document.querySelectorAll('#workspace .behavior-node').forEach((n,j)=>fade(n,1+progress*8-j*2));
+ document.querySelectorAll('#workspace .behavior-world svg path[data-type="exec"]').forEach((n,j)=>{n.setAttribute('pathLength','1');n.style.strokeDasharray='1';n.style.strokeDashoffset=1-Math.max(0,Math.min(1,progress*8-2*j-1))})
+ }else document.querySelectorAll('#workspace .schedule-block').forEach((n,j)=>fade(n,progress*15-j))
+}
+window.addEventListener('message',e=>{if(e.source===parent&&[0,1,2,3,4,5].includes(e.data?.panel)&&Number.isFinite(e.data.t))showDemo(e.data.panel,e.data.t)});
+showDemo(0,.2);
+requestAnimationFrame(()=>parent.postMessage('workspace-ready','*'));
+const sceneMessage = byId('scene-message');
+try {
+  const [{ createSimulation }, { paintAxisGizmo }] = await Promise.all([
+    import('https://neuralzome.github.io/oe-ux/simulation.js?v=camera-input-4'), import('https://neuralzome.github.io/oe-ux/axis-gizmo.js?v=scene-create'),
+  ]);
+  const simulation = createSimulation(
+    byId('scene'), (state, heading) => {
+      media.refresh();
+      lidar.update(state, heading);
+    }, byId('media'), paintAxisGizmo(byId('axis-gizmo')),
+  );
+
+  mountMeasurement(simulation, byId('viewport'));
+  const sceneCamera=mountSceneCamera(simulation,{keyframe:()=>sequence.keyCamera(),onChange:()=>sequence.cameraChanged(),onSelect:()=>sequence.selectSceneCamera(),onDeselect:()=>sequence.deselectSceneCamera(),stop:()=>sequence.suspendForProject(),openViewer:()=>{if(!windows.isOpen('viewer'))windows.open('viewer');}});
+  const viewportCanvas = byId('scene').querySelector('canvas');
+  const profile = byId('navigation-profile');
+  const custom = byId('navigation-custom');
+  const primary = byId('navigation-primary');
+  const scroll = byId('navigation-scroll');
+  const sensitivity = byId('navigation-sensitivity');
+  const inertia = byId('navigation-inertia');
+  const cursorZoom = byId('navigation-cursor');
+  const frameSelection = byId('frame-selection');
+  function syncNavigation() {
+    custom.hidden = profile.value !== 'custom';
+    simulation.setNavigationOptions({
+      profile: profile.value,
+      primary: primary.value,
+      scroll: scroll.value,
+      sensitivity: sensitivity.valueAsNumber / 100,
+      inertia: inertia.valueAsNumber / 100,
+      cursorZoom: cursorZoom.checked,
+    });
+  }
+  for (const field of [profile, primary, scroll, sensitivity, inertia, cursorZoom]) field.addEventListener('input', syncNavigation);
+  viewportCanvas.addEventListener('scene-selection', event => {
+    frameSelection.textContent = 'Frame ' + (event.detail === 'Scene origin' ? 'scene origin' : event.detail.toLowerCase());
+  });
+  frameSelection.addEventListener('click', simulation.frameSelection);
+  syncNavigation();
+
+  const projection = byId('projection');
+  const axisButtons = [...document.querySelectorAll('[data-axis]')];
+  function markAxis(axis) {
+    for (const button of axisButtons) button.setAttribute('aria-pressed', String(button.dataset.axis === axis));
+  }
+  function displayProjection(orthographic) {
+    projection.textContent = orthographic ? 'Ortho' : 'Persp';
+    projection.setAttribute('aria-pressed', String(orthographic));
+    simulation.setProjection(orthographic);
+  }
+
+  for (const button of axisButtons) button.addEventListener('click', () => {
+    simulation.snapAxis(button.dataset.axis);
+    markAxis(button.dataset.axis);
+  });
+  projection.addEventListener('click', () => displayProjection(projection.getAttribute('aria-pressed') === 'false'));
+  dragHandle(byId('axis-orbit'), simulation.orbitAngles, (start, dx, dy) => {
+    simulation.orbitTo(start.theta - dx * .012, start.phi - dy * .012, start.radius);
+    markAxis();
+  }, (dx, dy) => {
+    const { theta, phi, radius } = simulation.orbitAngles();
+    simulation.orbitTo(theta - dx * .15, phi - dy * .15, radius);
+    markAxis();
+  });
+  for (const button of document.querySelectorAll('[data-axis-step]')) button.addEventListener('click', event => {
+    simulation.stepAroundAxis(button.dataset.axisStep, event.shiftKey ? -1 : 1);
+    markAxis();
+  });
+  for (const button of document.querySelectorAll('[data-frame-object]')) button.addEventListener('click', () => {
+    simulation.frameObject(button.dataset.frameObject);
+    markAxis();
+  });
+  markAxis();
+  byId('scene').addEventListener('pointerdown', () => markAxis());
+  for (const checkbox of document.querySelectorAll('.scene-layers input')) {
+    checkbox.disabled = false;
+    const updateVisibility = () => simulation.setLayerVisible(checkbox.value, checkbox.checked);
+    checkbox.addEventListener('change', updateVisibility);
+    updateVisibility();
+  }
+
+  window.oeLoading?.stage('Loading Ossie and project space',45);
+  media.connect(simulation.renderCameras);
+  Promise.all([import('https://neuralzome.github.io/oe-ux/ossie.js?v=scene-create').then(({loadOssie})=>loadOssie()),activeProject().then(async project=>{const {loadProjectSpace}=await import('https://neuralzome.github.io/oe-ux/factory.js?v=projects-1');return loadProjectSpace(project);})]).then(([rig,map]) => {
+    window.oeLoading?.stage('Preparing scene and sensor previews',80);
+    simulation.installFactory(map);
+    behaviors.setSpaceName(map.metadata.name);
+    document.querySelector('.map-heading span').textContent='Map · '+map.metadata.name;
+    window.addEventListener('oe-point-style',()=>{simulation.editorContext.invalidate();lidar.redraw();});
+    lidar.setMap(map);
+    byId('frame-map').onclick=event=>{event.preventDefault();event.stopPropagation();simulation.frameMap();};
+
+    simulation.attachOssie(rig);
+    sequence.connect({
+      controls: rig.controls,
+      apply: simulation.applyPose,
+      focus: () => simulation.frameObject('robot'),
+      rig, factory:map, scene: simulation, sceneCamera, initial:{x:map.spawn[0]+5,y:5-map.spawn[1]},
+    });
+    mountSceneEnhancements(simulation,map,sequence,performancePanel);
+    mountSensorPreview(simulation,rig,map,lidar.setScan);
+    import('https://neuralzome.github.io/oe-ux/map-editor.js?v=ossie-controls-2').then(({mountMapEditor})=>{mountMapEditor(simulation,{openViewer:()=>{if(!windows.isOpen('viewer'))windows.open('viewer');}});behaviors.refreshSelection();}).catch(error=>{byId('window-map').textContent='Map tools could not load.';console.error(error);});
+sceneMessage.hidden = true;
+sequence.demoInit();
+simulation.frameObject('robot');
+const ctx=simulation.editorContext, camera=ctx.getCamera(), center=ctx.orbit.target.clone(),offset=camera.position.clone().sub(center);
+const points=[];
+for(let i=0;i<=24;i++){
+ sequence.demoSeek(i/24);ctx.root.updateMatrixWorld(true);
+ points.push(rig.mounts[1].getWorldPosition(new THREE.Vector3()));
+ if(i===0||i===12){
+  const ghost=rig.model.clone(true),wrap=new THREE.Group();
+  wrap.position.copy(ctx.root.position);wrap.quaternion.copy(ctx.root.quaternion);
+  const mat=new THREE.MeshBasicMaterial({transparent:true,opacity:.085,color:0x62d9ff,depthWrite:false});
+  ghost.traverse(m=>{if(m.isMesh)m.material=mat});wrap.add(ghost);ctx.scene.add(wrap);
+ }
+}
+const curve=new THREE.CatmullRomCurve3(points);
+const trail=new THREE.Mesh(new THREE.TubeGeometry(curve,80,.006,8,false),new THREE.MeshBasicMaterial({color:0x37dfff}));
+trail.layers.enableAll();ctx.scene.add(trail);
+drawRig=t=>{sequence.demoSeek(demoIndex===3?0:t);ctx.orbit.target.copy(center);camera.position.copy(offset).multiplyScalar(demoIndex===3?3.2:1).applyAxisAngle(new THREE.Vector3(0,1,0),(t-.5)*.9).add(center);ctx.orbit.update();ctx.invalidate()};
+paintDemo();parent.postMessage('rig-ready','*');
+    window.oeLoading?.ready();
+  }).catch(error => {
+    window.oeLoading?.fail();
+    sequence.unavailable();
+    sceneMessage.hidden=false;sceneMessage.textContent='This project could not load. Open Projects to retry or choose another space.';
+    console.error(error);
+  });
+  try { restoreSettings(JSON.parse(projectStorage.getItem('oe-ux.panel-settings.v2'))); } catch {}
+  sceneMessage.textContent='Loading project space and Ossie…';
+} catch (error) {
+  window.oeLoading?.fail();
+  sequence.unavailable();
+  sceneMessage.textContent = 'The 3D scene could not load. The workflow graph is still available.';
+  console.error(error);
+}
+
+</script>
+</head>
+<body>
+  <div id="osmos-loading" class="fx-boot" aria-label="Loading Osmos Engine">
+    <div class="fx-boot-title" role="img" aria-label="Osmos Engine"></div>
+    <div class="fx-boot-bar" aria-hidden="true"><i></i></div>
+    <div class="fx-boot-line" role="status" aria-live="polite">Initializing workspace</div>
+    <button type="button" class="boot-skip" onclick="this.closest('#osmos-loading').remove()" aria-label="Continue to workspace">Continue to workspace <span>Esc</span></button>
+  </div>
+  <header class="top oe-topbar">
+    <a href="https://neuralzome.github.io/oe-ux/" class="brand" aria-label="Osmos Engine"><span class="brand-logo" aria-hidden="true"></span></a>
+    <nav class="app-menus" aria-label="Application menu">
+      <details data-menu="file"><summary>File</summary><div class="app-menu">
+        <button type="button" class="button" data-project-new>New Project…</button><button type="button" class="button" data-project-open>Open Project…</button><hr><button type="button" class="button" data-command="new">Reset pane layout</button>
+        <button type="button" class="button" data-command="save">Save layout…</button>
+        <button type="button" class="button" data-command="open">Open layout…</button>
+      </div></details>
+
+      <details data-menu="windows"><summary>Windows</summary><div class="app-menu">
+        <button type="button" class="button" data-open-window="viewer">3D Viewer</button>
+        <button type="button" class="button" data-open-window="scheduler">Scheduler</button><button type="button" class="button" data-open-window="workflow">Workflow</button>
+        <button type="button" class="button" data-open-window="camera">Camera</button>
+        <button type="button" class="button" data-open-window="lidar">LiDAR</button>
+        <button type="button" class="button" data-open-window="sequencer">Keyframes</button><button type="button" class="button" data-open-window="input">Control Panel</button><button type="button" class="button" data-open-window="presets">Pose Presets</button><button class="button" data-open-window="map">Map Editor</button><hr><div id="layout-preset-list" role="group" aria-label="Saved layout presets"></div><input id="preset-name" placeholder="Layout name" maxlength="60" aria-label="Preset name"><button class="button" data-command="preset">Save preset</button><button class="button" data-command="deletePreset">Delete preset</button>
+      </div></details>
+      <details data-menu="settings"><summary>Settings</summary><div class="app-menu">
+        <button type="button" class="button" data-command="theme">Switch theme</button>
+        <button type="button" class="button" data-command="navigation">Navigation settings</button>
+      </div></details>
+    </nav>
+    <div class="project-switch"><span id="project-save-state" class="save-indicator" role="img" aria-label="Project storage" tabindex="0"></span></div>
+    <input type="file" id="layout-file" accept=".json,application/json" hidden>
+    <p id="app-notice" role="status" hidden></p>
+    <div class="layout-switch"><select id="top-layout" aria-label="Workspace layout"></select><details id="top-layout-save"><summary class="button" aria-label="Create layout preset" title="Create layout preset">＋</summary><div class="app-menu"><input id="top-layout-name" placeholder="Layout name" maxlength="60" aria-label="New layout preset name"><button class="button" id="top-layout-save-button">Save preset</button></div></details></div><div class="execution-switch"><button id="execution-target" class="button execution-toggle" type="button" role="switch" aria-checked="false" aria-label="Use real robot" title="Switch between simulation and real robot"><span>Simulation</span><span class="switch-track"></span><span>Robot</span></button><span id="execution-status" role="status" hidden>Not connected</span></div><button type="button" class="button" id="theme-toggle" title="Switch to day mode" aria-label="Switch to day mode">☀</button>
+    <a class="repo" href="https://github.com/neuralzome/oe-ux">GitHub <span aria-hidden="true">↗</span></a>
+  </header>
+  <main id="workspace" class="studio" aria-label="Osmos Engine workspace"></main>
+  <template id="window-tools">
+    <details class="window-tools">
+      <summary class="button" aria-label="Window type"></summary>
+      <div class="window-menu window-type-panel" role="group" aria-label="Window types">
+        <button type="button" class="button" data-window-type="viewer" title="3D Viewer" aria-label="3D Viewer"><span aria-hidden="true">◈</span> 3D Viewer</button>
+        <button type="button" class="button" data-window-type="workflow" title="Workflow" aria-label="Workflow"><span aria-hidden="true">⌘</span> Workflow</button>
+        <button type="button" class="button" data-window-type="camera" title="Camera" aria-label="Camera"><span aria-hidden="true">◉</span> Camera</button>
+        <button type="button" class="button" data-window-type="lidar" title="LiDAR" aria-label="LiDAR"><span aria-hidden="true">⌁</span> LiDAR</button>
+        <button type="button" class="button" data-window-type="sequencer" title="Sequencer" aria-label="Sequencer"><span aria-hidden="true">▥</span> Keyframes</button>
+      <button type="button" class="button" data-window-type="scheduler" title="Scheduler"><span>▦</span> Scheduler</button><button type="button" class="button" data-window-type="map" title="Map Editor" aria-label="Map Editor"><span>▧</span> Map Editor</button><button type="button" class="button" data-window-type="input" title="Control Panel"><span>✥</span> Control Panel</button><button type="button" class="button" data-window-type="presets" title="Pose Presets"><span>◇</span> Pose Presets</button></div>
+    </details>
+  </template>
+  <div id="window-library" hidden>
+    <section id="window-viewer" class="viewer-window" aria-label="3D scene">
+      <div class="viewport" id="viewport">
+        <div id="scene"></div>
+        <p id="scene-message" class="scene-message" role="status">Loading 3D scene…</p>
+        <button class="button camera-visibility" id="camera-visibility" title="Hide camera view" aria-label="Hide camera view" aria-pressed="true">◉</button><div class="layer-gizmo">
+          <button id="layers-toggle" class="button tool" aria-label="Layers" title="Layers" aria-expanded="false" aria-controls="scene-inspector"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></button>
+          <aside id="scene-inspector" class="scene-layers" aria-label="Scene layers" hidden>
+            <details open>
+              <summary>Scene</summary>
+              <details open>
+                <summary class="map-heading"><span>Map · Factory floor</span><button class="button" id="frame-map" title="Frame factory map" aria-label="Frame factory map">⌖</button></summary>
+                <label><input type="checkbox" value="map:occupancy" disabled> Occupancy map</label>
+                <label><input type="checkbox" value="map:voxel" disabled> 3D voxel map</label>
+                <label><input type="checkbox" value="map:points" disabled> Point cloud</label>
+                <label><input type="checkbox" value="map:rgbd" checked disabled> Space textured mesh</label><label><input id="map-annotations-visible" type="checkbox" value="map:annotations" checked> Map annotations</label><label><input id="map-zones-visible" type="checkbox" value="map:zones" checked> Zones</label><label><input id="map-targets-visible" type="checkbox" value="map:targets" checked> Target poses</label><details class="map-scene-objects" open><summary>Map objects</summary><div id="map-object-tree" aria-label="Map object hierarchy"></div><div id="map-inline-inspector" class="map-object-inspector"></div></details><details class="point-style"><summary>Point clouds</summary><label>Color<select id="point-color" aria-label="Point-cloud color"><option value="rgb">RGB color</option><option value="mono">Monochrome</option></select></label><label>Size<input id="point-pixels" aria-label="Point diameter" type="range" min="1" max="6" value="3"><output id="point-pixels-value">3 px</output></label></details>
+              </details>
+              <details open>
+                <summary>Robot</summary>
+                <div class="scene-object"><label><input type="checkbox" value="robot" checked disabled> Robot model</label><button type="button" class="button" data-frame-object="robot" aria-label="Frame robot model" title="Frame robot model">⌖</button></div>
+                <div class="sensor-layers" aria-label="Sensor previews">
+                  <label title="Livox MID-360 · front-left and rear-right · scan-derived preview"><input type="checkbox" value="lidar" disabled> LiDAR point cloud</label>
+                  <label><input type="checkbox" value="camera-points" disabled> Camera point cloud</label>
+                  <label><input type="checkbox" value="camera-mesh" disabled> Camera 3D mesh</label>
+                  <label title="ZED 2i head camera · scan-derived RGBD preview"><input type="checkbox" value="rgbd-camera" disabled> RGBD Camera · ZED 2i</label>
+                  <label><input type="checkbox" value="hybrid-points" disabled> Hybrid point cloud</label>
+                  <label><input type="checkbox" value="hybrid-mesh" disabled> Hybrid mesh</label>
+                </div>
+              </details>
+            </details>
+          </aside>
+        </div>
+        <details class="navigation-gizmo">
+          <summary class="button" aria-label="Navigation settings" title="Navigation settings">⌖</summary>
+          <div class="navigation-settings">
+            <label>Profile <select id="navigation-profile">
+              <option value="auto">Automatic</option><option value="mouse">Mouse</option><option value="magic">Apple Magic Mouse</option>
+              <option value="trackpad">Trackpad</option><option value="cad">CAD</option>
+              <option value="blender">Blender</option><option value="custom">Custom</option>
+            </select></label>
+            <p class="navigation-hint">Scroll vertically to zoom. Shift-drag or right-drag to pan. Trackpad profile uses scrolling to pan; pinch zooms.</p>
+            <div id="navigation-custom" hidden>
+              <label>Primary drag <select id="navigation-primary">
+                <option value="orbit">Orbit</option><option value="pan">Pan</option>
+              </select></label>
+              <label>Scroll <select id="navigation-scroll">
+                <option value="zoom">Zoom</option><option value="pan">Pan</option>
+              </select></label>
+            </div>
+            <label>Sensitivity <input id="navigation-sensitivity" type="range" min="25" max="200" step="5" value="100"></label>
+            <label>Scroll smoothing <input id="navigation-inertia" type="range" min="0" max="100" step="5" value="30"></label>
+            <label><input id="navigation-cursor" type="checkbox" checked> Zoom toward cursor</label>
+            <button type="button" class="button" id="frame-selection">Frame scene origin</button>
+            <div class="axis-steps" role="group" aria-label="Rotate around world axes">
+              <button type="button" class="button" data-axis-step="x" aria-label="Rotate around X" title="Rotate around X by 15°">↻ X</button>
+              <button type="button" class="button" data-axis-step="y" aria-label="Rotate around Y" title="Rotate around Y by 15°">↻ Y</button>
+              <button type="button" class="button" data-axis-step="z" aria-label="Rotate around Z" title="Rotate around Z by 15°">↻ Z</button>
+            </div>
+          </div>
+        </details>
+        <div id="axis-gizmo" class="axis-gizmo" role="group" aria-label="View axis">
+          <button class="axis-orbit" id="axis-orbit" title="Drag to orbit" aria-label="Orbit view"><canvas id="axis-stems" width="224" height="208" aria-hidden="true"></canvas></button>
+          <button class="button" data-axis="-x" title="Left view" aria-label="Left view">−X</button>
+          <button class="button" data-axis="y" title="Top view" aria-label="Top view">+Y</button>
+          <button class="button" data-axis="x" title="Right view" aria-label="Right view">+X</button>
+          <button class="button" data-axis="z" title="Front view" aria-label="Front view">+Z</button>
+          <button class="button" data-axis="-z" title="Back view" aria-label="Back view">−Z</button>
+          <button class="button" data-axis="-y" title="Bottom view" aria-label="Bottom view">−Y</button>
+          <button class="button" id="projection" title="Toggle projection" aria-label="Orthographic projection" aria-pressed="false">Persp</button>
+        </div>
+        <div id="camera-divider" class="camera-divider" role="separator" tabindex="0" aria-label="Resize camera split" aria-orientation="vertical" aria-valuemin="25" aria-valuemax="65" aria-valuenow="35" hidden></div>
+        <div id="media" class="viewer-media">
+          <div class="camera-panel-tools">
+            <button type="button" class="button" id="move-media" title="Move camera panel" aria-label="Move camera panel">⠿</button>
+            <button type="button" class="button" id="panel-layout">◫</button>
+          </div>
+          <button type="button" class="button" id="size-media" title="Resize camera panel" aria-label="Resize camera panel">◣</button>
+          <div class="camera-panel-content">
+            <p id="media-status" class="media-status" role="status" hidden></p>
+            <div id="camera-mosaic" class="camera-mosaic" aria-label="Simulated head and wrist feeds, 1280 × 720" title="Simulated feeds · 1280 × 720"></div>
+            <div id="embedded-camera-settings"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="window-scheduler" class="scheduler" aria-label="Scheduler"></section><section id="window-map" class="map-editor" aria-label="Map Editor"><p>Loading map tools…</p></section>
+    <section id="window-workflow" class="behavior-editor" aria-label="Behavior tree editor"></section>
+    <section id="window-camera" class="sensor-window camera-window" aria-label="Camera feeds">
+      <div class="camera-panel-content">
+        <p id="standalone-camera-status" class="media-status" role="status" hidden></p>
+        <div id="standalone-camera-mosaic" class="camera-mosaic" aria-label="Simulated camera feeds"></div>
+        <div id="standalone-camera-settings"></div>
+      </div>
+    </section>
+    <section id="window-lidar" class="sensor-window lidar-window" aria-label="LiDAR">
+      <div class="lidar-preview">
+        <canvas id="lidar-canvas" aria-label="Simulated LiDAR view"></canvas>
+        <p id="lidar-status" role="status" hidden></p>
+      </div>
+      <div class="lidar-settings">
+        <h2>LiDAR settings</h2>
+        <label>Sensor <select id="lidar-sensor" aria-label="LiDAR sensor"><option value="front">Front left · MID-360</option><option value="rear">Rear right · MID-360</option><option value="all">Both LiDARs</option></select></label>
+        <label>View <select id="lidar-mode" aria-label="LiDAR view"></select></label>
+        <fieldset><legend>Published modalities</legend>
+          <label><input type="checkbox" value="scan" checked> Laser scan</label>
+          <label><input type="checkbox" value="cloud" checked> Point cloud</label>
+        </fieldset>
+        <label>Range <input id="lidar-range" type="range" min="2" max="40" value="8" step="1"><output id="lidar-range-value">8 m</output></label>
+        <label>Angular samples <select id="lidar-samples"><option>90</option><option selected>180</option><option>360</option></select></label>
+        <label><input id="lidar-grid" type="checkbox" checked> Show range grid</label>
+        <p>Simulated LiDAR</p>
+      </div>
+    </section>
+    <section id="window-sequencer" class="sequencer" aria-label="Ossie motion sequencer">
+      <p id="sequence-status" class="sequence-status" role="status">Loading Ossie model…</p>
+      <fieldset id="sequence-controls" disabled>
+        <div class="sequence-timeline">
+          <div class="action-toolbar">
+            <label class="sequence-action-name">Action <input id="sequence-name" maxlength="80" value="Untitled action" aria-label="Action name"></label>
+            <button class="button" id="sequence-new" title="New action" aria-label="New action">＋</button>
+            <button class="button" id="sequence-save" title="Save action" aria-label="Save action">▣</button>
+            <button class="button" id="sequence-save-as" title="Save as a new action" aria-label="Save as a new action">⧉</button>
+            <select id="sequence-library" aria-label="Saved actions"><option value="">Open saved action…</option></select>
+            <button class="button" id="sequence-export" title="Export action" aria-label="Export action">⇩</button>
+            <button class="button" id="sequence-import" title="Import action" aria-label="Import action">⇧</button>
+            <input id="sequence-file" type="file" accept=".json,application/json" hidden>
+            <button class="button" id="sequence-delete-action" title="Delete saved action" aria-label="Delete saved action">⌫</button>
+            <details class="key-parts"><summary class="button" title="Choose keyframe capture and timeline visibility">Parts</summary><div class="key-parts-panel" popover="manual"><div class="parts-grid parts-heading"><span>Part</span><span>Keyframe</span><span>Visible</span></div><div class="parts-grid parts-bulk"><span>All parts</span><input id="sequence-all-parts" type="checkbox" aria-label="Keyframe all parts"><input id="sequence-all-visible" type="checkbox" aria-label="Show all parts"></div><div id="sequence-tracks"></div></div></details>
+            <span id="sequence-action-status" role="status"></span>
+          </div>
+          <div class="sequence-transport">
+            <button class="button" id="sequence-start" title="Go to start" aria-label="Go to start">|◀</button>
+            <button class="button" id="sequence-play" aria-pressed="false">▶ Play</button>
+            <button class="button" id="sequence-record" aria-pressed="false">● Record</button>
+            <label><input id="sequence-loop" type="checkbox"> Loop</label>
+            <span class="sequence-fps">30 fps</span>
+          </div>
+          <div class="sequence-numbers">
+            <label>Frame <input id="sequence-frame" type="number" min="0" max="180" step="1" value="0"></label>
+            <label>Time (s) <input id="sequence-time" type="number" min="0" step="0.033333" value="0.000"></label>
+            <label>End frame <input id="sequence-end" type="number" min="1" max="18000" step="1" value="180"></label>
+            <label>Duration (s) <input id="sequence-duration" type="number" min="0.034" max="600" step="0.1" value="6"></label>
+          </div>
+          <div class="timeline-scroll"><div id="sequence-lane" class="sequence-lane" role="group" aria-label="Keyframe timeline" tabindex="0">
+            <div class="timeline-ruler"><div id="sequence-ticks" class="sequence-ticks" aria-hidden="true"></div>
+            <div id="sequence-ruler-head" class="sequence-ruler-head"><button id="sequence-scrub" type="button" class="sequence-scrub" role="slider" aria-label="Timeline playhead" aria-valuemin="0" aria-valuemax="180" aria-valuenow="0" title="Drag to scrub time">▼</button></div></div>
+            <div id="sequence-playhead" class="sequence-playhead"></div>
+            <div id="sequence-keys" aria-label="All robot keys"></div><details id="sequence-robot-tracks" open><summary>Robot layers</summary><div id="sequence-track-rows"></div></details>
+          </div>
+          </div><div class="sequence-key-tools">
+            <button class="button" id="sequence-insert" title="Insert or update pose keyframe (I)">◇ Key pose</button>
+            <button class="button" id="sequence-duplicate" title="Duplicate selected keyframe (Shift+D)" disabled>Duplicate</button>
+            <button class="button" id="sequence-copy">Copy</button><button class="button" id="sequence-paste">Paste</button><label>Key frame <input id="sequence-key-time" type="number" min="0" step="1" style="width:65px" disabled></label><button class="button" id="sequence-delete" disabled>Delete key</button>
+            <label class="spline-switch"><input type="checkbox" id="sequence-splines">Splines</label><input type="range" id="sequence-spline-opacity" min="0" max="100" value="60" title="Spline opacity" aria-label="Spline opacity"><span id="sequence-key-status" aria-live="polite">0 keyframes</span>
+          </div>
+        </div>
+      </fieldset>
+    </section>
+<section id="window-presets" class="pose-presets" aria-label="Pose Presets"><div class="preset-window-tools"><span>Pose Presets</span><button class="button" id="preset-search-toggle" title="Search animations" aria-label="Search animations" aria-expanded="false">⌕</button></div><input id="preset-search" type="search" placeholder="Search animations…" aria-label="Search animations" hidden><button class="button" id="preset-stop" title="Stop playback" aria-label="Stop preset playback" hidden>■ Stop playback</button><div id="pose-preset-list"></div></section><section id="window-input" class="control-input sequencer" aria-label="Control Panel">
+<fieldset id="reset-controls" class="reset-controls" disabled><button id="sequence-home" class="button" title="Reset body pose and map position">↺ Reset all</button><button id="reset-body" class="button" title="Reset body joints; keep map position">Pose</button><button id="reset-map" class="button" title="Return to home map position; keep body pose">Position</button></fieldset><div class="input-mode-bar"><select id="input-mode" aria-label="Input mode"><option value="animate">Animate</option><option value="keyboard">Keyboard</option><option value="space">Space Mouse</option><option value="mouse">Mouse</option><option value="magic">Apple Magic Mouse</option><option value="vr">VR</option><option value="gamepad">Gamepad</option><option value="waypoint">Waypoint</option></select><button id="teleop-toggle" class="button" aria-pressed="false" title="Toggle input (O)">Start · O</button></div>
+<button id="input-help" class="button help-trigger" aria-label="Input shortcuts" title="Input shortcuts">?</button><button id="device-connect" class="button" hidden>Connect</button><p id="device-status" role="status"></p>
+<fieldset id="input-controls" disabled>
+<div id="animate-controls"><label>Control <select id="pose-target" aria-label="Robot control"><option value="base">1 · Base</option><option value="torso">4 · Torso</option><option value="neck">4 · Head</option><option value="left">2 · Left hand</option><option value="left-elbow">Left elbow</option><option value="right">3 · Right hand</option><option value="right-elbow">Right elbow</option></select></label><div><button class="button" id="pose-move" aria-pressed="true">Translate · T</button><button class="button" id="pose-rotate" aria-pressed="false">Rotate · R</button><select id="pose-space" aria-label="Gizmo space"><option value="world">World</option><option value="local">Local</option></select></div><p id="pose-result" role="status">Select a control in the scene.</p></div>
+        <div id="waypoint-controls" hidden><div class="waypoint-buttons"><button class="button" id="waypoint-pick" aria-pressed="false">⌖ Pick goal</button><button class="button" id="waypoint-plan">Plan</button></div><label>Goal X (m)<input id="waypoint-x" type="number" step="0.1" value="0"></label><label>Goal Z (m)<input id="waypoint-z" type="number" step="0.1" value="0"></label><label>Heading (°)<input id="waypoint-heading" type="number" step="1" value="0"></label><label>Speed (m/s)<input id="waypoint-speed" type="number" min="0.05" max="1" step="0.05" value="0.25"></label><div class="waypoint-buttons"><button class="button" id="waypoint-go">▶ Navigate</button><button class="button" id="waypoint-pause">Ⅱ</button><button class="button" id="waypoint-cancel">× Cancel</button></div><p id="waypoint-status" role="status">Select a goal on the floor. Preview navigation uses the occupancy layer.</p></div><div class="sequence-poses">
+          <details open id="sequence-drive"><summary>Base drive</summary>
+            <div class="drive-pad" aria-label="Base movement and rotation controls">
+              <button class="button" data-drive="q" aria-label="Move left (Q)" title="Strafe left · Q">←</button>
+              <button class="button" data-drive="w" aria-label="Drive forward" title="Forward · W">↑</button>
+              <button class="button" data-drive="e" aria-label="Move right (E)" title="Strafe right · E">→</button>
+              <button class="button" data-drive="a" aria-label="Turn left (A)" title="Turn left · A">↶</button>
+              <button class="button" data-drive="s" aria-label="Drive backward" title="Backward · S">↓</button>
+              <button class="button" data-drive="d" aria-label="Turn right (D)" title="Turn right · D">↷</button>
+            </div>
+            <div class="sequence-numbers drive-position">
+              <label>X (m) <input id="sequence-x" type="number" min="0.5" max="9.5" step="0.05"></label>
+              <label>Y (m) <input id="sequence-y" type="number" min="0.5" max="9.5" step="0.05"></label>
+              <label>Heading (°) <input id="sequence-heading" type="number" min="-180" max="180" step="1"></label>
+            </div>
+          </details>
+          <div id="sequence-joints"></div>
+
+        </div>
+</fieldset></section>  </div>
+      <dialog id="media-fullscreen" aria-label="Fullscreen media">
+        <div id="fullscreen-frame"></div>
+      </dialog>
+  <template id="camera-settings-template">
+            <div class="camera-settings" aria-label="Camera settings" tabindex="0">
+              <h2>Camera settings</h2>
+              <label>Camera <select data-setting="camera" aria-label="Camera">
+                <option value="head">Head · ZED 2i</option><option value="left">Left wrist · D405</option><option value="right">Right wrist · D405</option>
+              </select></label>
+              <label>View <select data-setting="mode" aria-label="View">
+                <option value="rgb">RGB</option><option value="ir">IR</option>
+                <option value="depth">Depth map</option><option value="rgbd">RGB-D</option>
+              </select></label>
+              <fieldset>
+                <legend>Overlays</legend>
+                <label><input data-setting="tags" type="checkbox"> AprilTags</label>
+                <label><input data-setting="model" type="checkbox"> Sample 3D model</label>
+              </fieldset>
+              <p>Simulated feeds and overlays</p>
+            </div>
+  </template>
+  <noscript>This prototype needs JavaScript to display its workflow and simulation.</noscript>
+</body>
+</html>
