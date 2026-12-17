@@ -8,7 +8,7 @@ const $=s=>document.querySelector(s),H=s=>$(s).offsetHeight;
 for(let [w,h] of [[320,568],[375,667],[390,844],[430,932],[568,320],[844,390],[768,1024],[1024,768],[1366,768],[1920,1080],[360,640],[600,800],[700,750],[720,545],[1280,720],[667,375],[896,414],[820,1180],[1440,900],[390,844]]){
 frameElement.style.width=w+'px';frameElement.style.height=h+'px';await wait(270);
 $('header .cta').click();const dlg=$('dialog');const extra=dlg.scrollWidth-dlg.clientWidth;dlg.close();console.log('QA size',extra,w,h,document.documentElement.scrollWidth-w,H('header')+H('.hero')-h,...[...document.querySelectorAll('.tour')].map(t=>t.matches('.scrolling')?t.querySelector('.deck').offsetHeight+t.previousElementSibling.offsetHeight+H('header')-h:'free'),H('.views'),$('.hero').scrollWidth-$('.hero').clientWidth)
-}document.querySelector('a[href="#applications"]').click();await wait(500);scrollTo({top:$("#applications").getBoundingClientRect().top+scrollY-H("header"),behavior:'instant'});await wait(1800);console.log('QA hero',scrollY,$('.hero').getBoundingClientRect().top,$('.studio').width);parent.finished=true
+}const jump=document.querySelector('a[href="#applications"]');jump.href=location.href.split('#')[0]+'#applications';jump.click();await wait(500);scrollTo({top:$("#applications").getBoundingClientRect().top+scrollY-H("header"),behavior:'instant'});await wait(1800);console.log('QA hero',scrollY,$('.hero').getBoundingClientRect().top,$('.studio').width);parent.finished=true
 }
 </script></body>`));
 fs.writeFileSync('proof.jsx',`import React from 'react';import {registerRoot,Composition,staticFile,delayRender,continueRender} from 'remotion';
