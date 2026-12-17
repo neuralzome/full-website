@@ -9,7 +9,7 @@ const {bundle}=require('@remotion/bundler'),{renderStill,renderMedia}=require('@
 (async()=>{
 const serveUrl=await bundle({entryPoint:require.resolve('./movie.jsx'),outDir:process.cwd()+'/out',enableCaching:true});
 for(const panel of [1,2,5,0,3]){
-console.log("Rendering",panel);const opts={serveUrl,composition:{id:'View'+panel,width:1280,height:800,fps:12,durationInFrames:[1,2].includes(panel)?120:96,props:{panel},defaultProps:{panel}},timeoutInMilliseconds:50000,onBrowserLog:x=>console.log(x.text.slice(0,240)),chromiumOptions:{gl:'swiftshader'}};
+console.log("Rendering",panel);const opts={serveUrl,composition:{id:'View'+panel,width:1280,height:800,fps:12,durationInFrames:[1,2].includes(panel)?120:96,props:{panel},defaultProps:{panel}},timeoutInMilliseconds:24000,onBrowserLog:x=>console.log(x.text.slice(0,240)),chromiumOptions:{gl:'swangle'}};
 try{await renderMedia({...opts,outputLocation:'output/'+panel+'.mp4',codec:'h264',crf:24,concurrency:1});
 }catch(e){console.log(String(e).slice(0,900))}
 }
