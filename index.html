@@ -224,6 +224,7 @@ function syncNav(){
  const line=header.getBoundingClientRect().bottom+4;
  let active=0;
  sections.forEach((section,i)=>{if(section.getBoundingClientRect().top<=line)active=i});
+ if(scrollY+innerHeight>=document.documentElement.scrollHeight-2 && sections.at(-1).getBoundingClientRect().top<innerHeight)active=links.length-1;
  if(destination && destination!==links[active]){
   clearTimeout(timer);timer=setTimeout(release,170);return;
  }
