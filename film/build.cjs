@@ -64,7 +64,7 @@ fs.writeFileSync('render.jsx',movie);
 const {bundle}=require('@remotion/bundler'),{renderStill,renderMedia}=require('@remotion/renderer');
 (async()=>{
 const serveUrl=await bundle({entryPoint:require.resolve('./render.jsx'),outDir:process.cwd()+'/out',enableCaching:true});
-for(const panel of [5]){
+for(const panel of [0]){
 console.log("Rendering",panel);const opts={serveUrl,inputProps:{panel},composition:{id:'View'+panel,width:1280,height:800,fps:9,durationInFrames:[1,2].includes(panel)?120:72,props:{panel},defaultProps:{panel}},timeoutInMilliseconds:54000,onBrowserLog:x=>console.log(x.text.slice(0,240)),chromiumOptions:{gl:'swangle'}};
 try{await renderMedia({...opts,outputLocation:'output/'+panel+'.mp4',codec:'h264',crf:23,concurrency:1,onProgress:({renderedFrames:n})=>{if(n%30===1)console.log(panel,n)}});
 }catch(e){throw e}
