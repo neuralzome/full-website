@@ -33,15 +33,15 @@ const contact=new THREE.Mesh(new THREE.CircleGeometry(.47,48),new THREE.MeshBasi
 contact.rotation.x=-Math.PI/2;contact.scale.y=.82;ctx.scene.add(contact);
 drawRig=t=>{
  sequence.demoSeek(.24);
- const [x,z]=choices[Math.floor(t/4)]||map.spawn;
+ const [x,z]=choices[1]||map.spawn;
  const y=new THREE.Raycaster(new THREE.Vector3(x,.19,z),new THREE.Vector3(0,-1,0)).intersectObject(map.mesh,true)[0]?.point.y||0;
  ctx.root.position.set(x,y,z);ctx.root.updateMatrixWorld(true);
  const bb=new THREE.Box3().setFromObject(rig.model);
  ctx.root.position.add(new THREE.Vector3(x-(bb.min.x+bb.max.x)/2,y-bb.min.y,z-(bb.min.z+bb.max.z)/2));console.log("Bounds",JSON.stringify(bb));ctx.root.updateMatrixWorld(true);
- contact.position.set(x,y+.035,z);
- const target=new THREE.Vector3(x,y+.8,z);
+ const fixed=ctx.root.position.clone();sequence.demoSeek(.14+.58*Math.sin(t/71*Math.PI)**2);ctx.root.position.copy(fixed);ctx.root.updateMatrixWorld(true);contact.position.set(x,y+.035,z);
+ const target=new THREE.Vector3(x,y+.96,z);
  ctx.orbit.target.copy(target);
- camera.position.copy(offset).setY(0).normalize().multiplyScalar(2.45).applyAxisAngle(new THREE.Vector3(0,1,0),(t%4)*Math.PI/2).add(target);
+ camera.position.copy(offset).setY(0).normalize().multiplyScalar(2.73).applyAxisAngle(new THREE.Vector3(0,1,0),-.12).add(target);
  camera.position.y=y+2.38;camera.lookAt(target);ctx.orbit.update();ctx.invalidate()
 };
 paintDemo();parent.postMessage`);
@@ -64,9 +64,9 @@ fs.writeFileSync('render.jsx',movie);
 const {bundle}=require('@remotion/bundler'),{renderStill,renderMedia}=require('@remotion/renderer');
 (async()=>{
 const serveUrl=await bundle({entryPoint:require.resolve('./render.jsx'),outDir:process.cwd()+'/out',enableCaching:true});
-for(const panel of [0]){
-console.log("Rendering",panel);const opts={serveUrl,inputProps:{panel},composition:{id:'View'+panel,width:1280,height:800,fps:12,durationInFrames:[1,2].includes(panel)?120:16,props:{panel},defaultProps:{panel}},timeoutInMilliseconds:54000,onBrowserLog:x=>console.log(x.text.slice(0,240)),chromiumOptions:{gl:'swangle'}};
-try{await renderMedia({...opts,outputLocation:'output/'+panel+'.mp4',codec:'h264',crf:13,concurrency:1,onProgress:({renderedFrames:n})=>{if(n%30===1)console.log(panel,n)}});
+for(const panel of [5]){
+console.log("Rendering",panel);const opts={serveUrl,inputProps:{panel},composition:{id:'View'+panel,width:1280,height:800,fps:9,durationInFrames:[1,2].includes(panel)?120:72,props:{panel},defaultProps:{panel}},timeoutInMilliseconds:54000,onBrowserLog:x=>console.log(x.text.slice(0,240)),chromiumOptions:{gl:'swangle'}};
+try{await renderMedia({...opts,outputLocation:'output/'+panel+'.mp4',codec:'h264',crf:23,concurrency:1,onProgress:({renderedFrames:n})=>{if(n%30===1)console.log(panel,n)}});
 }catch(e){throw e}
 }
 })().catch(e=>{console.error(e);process.exit(1)})
