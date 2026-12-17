@@ -1,0 +1,20 @@
+name: Render Engine films
+on:
+  push:
+    branches: [engine-films-v1]
+    paths: ['film/**']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cd film && npm ci && node build.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engine-films
+          path: film/output/
