@@ -4,17 +4,17 @@ fs.mkdirSync('output',{recursive:true});
 fs.cpSync('node_modules/three','public/three',{recursive:true});
 fs.copyFileSync('../sequence-demo.js','public/sequence-demo.js');
 let source=fs.readFileSync('../engine.html','utf8').replaceAll('https://cdn.jsdelivr.net/npm/three@0.170.0/','./three/').replace('<head>','<head><script>window.addEventListener("error",e=>console.log("Engine error",e.message,e.lineno));window.onunhandledrejection=e=>console.log("Engine promise",String(e.reason))</script>').replace('console.error(error);','console.log(String(error),error.stack);');
-source=source.replace("showDemo(initialPanel,.35);","showDemo(initialPanel,.35);console.log('Panel initialized',initialPanel);if([1,2].includes(initialPanel))window.paintFrame=showDemo;").replace("paintDemo();parent.postMessage","paintDemo();console.log('Rig initialized');window.paintFrame=showDemo;parent.postMessage").replace("loadProjectSpace(project);","loadProjectSpace(initialPanel===3?project:{name:'Studio',id:'studio'});");
+source=source.replace("showDemo(initialPanel,.35);","showDemo(initialPanel,.35);console.log('Panel initialized',initialPanel);if([1,2].includes(initialPanel))window.parent.paintFrame=showDemo;").replace("paintDemo();parent.postMessage","paintDemo();console.log('Rig initialized');window.parent.paintFrame=showDemo;parent.postMessage").replace("loadProjectSpace(project);","loadProjectSpace(initialPanel===3?project:{name:'Studio',id:'studio'});");
 fs.writeFileSync('public/engine.html',source);
 const movie=fs.readFileSync('movie.jsx','utf8').replace(/ let sent=false;[\s\S]*?\},\[frame\]\)/,` if(frame===0)console.log('Starting movie',panel);
  const start=Date.now();
  let finished=false;
  function draw(){
  if(finished)return;
- if(!w.paintFrame&&Date.now()-start<15500){setTimeout(draw,50);return}
- if(!w.paintFrame){console.log('Waiting failed',panel, w.document.body?.innerText.slice(-170));throw Error('No Engine')}
+ if(!window.paintFrame&&Date.now()-start<15500){setTimeout(draw,50);return}
+ if(!window.paintFrame){console.log('Waiting failed',panel, document.querySelector("iframe")?.src);throw Error('No Engine')}
  const t=panel===1||panel===2?Math.min(1,frame/91):.5-.5*Math.cos(frame/96*Math.PI*2);
- w.paintFrame(panel,t);
+ window.paintFrame(panel,t);
  setTimeout(()=>{if(!finished){finished=true;continueRender(ticket)}},frame===0?800:65)
  }
  draw();
